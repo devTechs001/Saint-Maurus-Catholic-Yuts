@@ -1,0 +1,54 @@
+name: Build and deploy static GitHub Pages preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - name: Install dependencies
+        run: npm ci --prefix preview
+      - name: Build static preview
+        shell: bash
+        run: |
+          repo="${GITHUB_REPOSITORY#*/}"
+          owner="${GITHUB_REPOSITORY%/*}"
+          if [[ "${repo,,}" == "${owner,,}.github.io" ]]; then
+            export VITE_BASE_PATH=/
+          else
+            export VITE_BASE_PATH="/$repo/"
+          fi
+          export VITE_STATIC_SITE=true
+          npm run build --prefix preview
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -62,6 +62,18 @@ The service's local filesystem is ephemeral. Confidential PDFs are **not include
 
 Free services sleep on inactivity and may restart. Prior to any real use, arrange production infrastructure, backups, access controls, incident response, privacy and legal approvals, real-database tests and independent security review. No actual Render deployment has been verified from this workspace.
 
+## GitHub Pages: static preview only
+
+The GitHub Actions workflow in `.github/workflows/pages.yml` builds **only** `preview/dist` for GitHub Pages, not the repository root. It deploys on pushes to `main` or manual dispatch on `main`. Enable **Settings → Pages → Build and deployment → Source: GitHub Actions** in the fork after this workflow reaches `main`. The expected project URL is `https://devtechs001.github.io/Saint-Maurus-Catholic-Yuts/`, subject to the repository's Pages settings; no live Pages deployment has been verified. For another repository, the workflow derives the base path from its name (or `/` for an owner site).
+
+Pages cannot run the Express server or MongoDB. This build is clearly labelled as a static preview, uses hash-based routes so refreshes work on Pages, disables API requests and does not show a login form. Live events, community data, accounts, forms, private documents and notifications will not work there. It is not connected to the Render service: do not put personal data or secrets into a Pages build. Use the single-origin Render service described above for the full-stack test instead; cross-origin Pages-to-Render authentication, cookies and WebSockets are not configured.
+
+To reproduce the Pages build locally (replace the path with your repository name):
+
+```sh
+VITE_BASE_PATH=/Saint-Maurus-Catholic-Yuts/ VITE_STATIC_SITE=true npm run build --prefix preview
+```
+
 ## Important launch limitations
 
 This is an implementation foundation, not a certified enterprise deployment. Email verification, password recovery, MFA, advanced account/role management, email and push notifications, tamper-resistant audit logging, media management, payment processing, automated backups, production monitoring and comprehensive accessibility/security/load testing are not implemented. Account registration currently requires an adult self-attestation and is not an age-verification system. The church must confirm safeguarding, legal/privacy wording, data retention, contact details, branding and image permissions before using it with real people. Do not launch for production or collect real personal data until these gaps and real-database testing have been addressed.

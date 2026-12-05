@@ -8,7 +8,7 @@ describe('browser and install icons', () => {
   expect(manifest.icons.some((icon:{purpose:string})=>icon.purpose==='maskable')).toBe(true);
   expect(manifest.icons.some((icon:{purpose:string})=>icon.purpose==='any')).toBe(true);
   for(const icon of manifest.icons) {
-   const data=readFileSync('public'+icon.src); const [w,h]=icon.sizes.split('x').map(Number);
+   const data=readFileSync('public/'+icon.src); const [w,h]=icon.sizes.split('x').map(Number);
    expect(data.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');
    expect([data.readUInt32BE(16),data.readUInt32BE(20)]).toEqual([w,h]);
   }
