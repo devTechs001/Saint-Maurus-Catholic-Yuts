@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { HashRouter, MemoryRouter } from 'react-router-dom';
 import { App } from '../src/App';
 
 const socketMock = vi.hoisted(() => {
@@ -480,4 +480,29 @@ it('saves the selected palette across modes and reloads', async () => {
   await userEvent.click(screen.getByRole('button',{name:/Chapel Plum & rose/i}));expect(document.documentElement.dataset.palette).toBe('chapel');expect(meta.content).toBe('#f9f2ee');
   rendered.unmount();mount('/');expect(document.documentElement.dataset.palette).toBe('chapel');expect(document.documentElement.dataset.theme).toBe('light');
  } finally {meta.remove();}
+});
+
+describe('static hosting preview', () => {
+  it('opens a deep link from a hash on static hosting', () => {
+    vi.stubEnv('VITE_STATIC_SITE', 'true');
+    window.location.hash = '#/about';
+    try {
+      render(<HashRouter><App/></HashRouter>);
+      expect(screen.getByRole('heading', {level: 1})).toHaveTextContent('Faith, friendship');
+    } finally { window.location.hash = ''; }
+  });
+  it('labels the static preview and does not show a sign-in form', () => {
+    vi.stubEnv('VITE_STATIC_SITE', 'true');
+    mount('/portal');
+    expect(screen.getByRole('note')).toHaveTextContent('accounts, live content and forms are unavailable');
+    expect(screen.getByRole('heading', {name: 'Member portal unavailable'})).toBeInTheDocument();
+    expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('never sends API submissions from a static preview', async () => {
+    vi.stubEnv('VITE_STATIC_SITE', 'true');
+    const {api} = await import('../src/api');
+    await expect(api('/auth/login', {method:'POST', body:'{}'})).rejects.toThrow('static preview has no server');
+    expect(fetch).not.toHaveBeenCalled();
+  });
 });

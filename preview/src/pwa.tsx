@@ -10,7 +10,7 @@ export function UpdateNotice() {
   const changed = () => { if (applying) window.location.reload(); };
   navigator.serviceWorker.addEventListener('controllerchange', changed);
   const check = () => { if (document.visibilityState === 'visible') registration?.update().catch(() => {}); };
-  navigator.serviceWorker.register('/sw.js').then(reg => {
+  navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').then(reg => {
     if (!active) return; registration = reg;
     if (reg.waiting && navigator.serviceWorker.controller) setWaiting(reg.waiting);
     reg.addEventListener('updatefound', () => {

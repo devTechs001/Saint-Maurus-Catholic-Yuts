@@ -4,6 +4,7 @@ export type ArticleItem = { _id: string; title: string; body: string; published:
 export type Registration = { _id: string; event: EventItem | null; user?: { name: string; email: string } | null };
 export type Message = { _id: string; name: string; email: string; message: string; status: 'new' | 'read'; category?: 'general'|'ministry'|'volunteer'|'visitor'; interest?: string };
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (import.meta.env.VITE_STATIC_SITE === 'true') throw new Error('This static preview has no server. Accounts and live content are unavailable.');
   const response = await fetch('/api' + path, { credentials: 'same-origin', ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
   let data: any; try { data = await response.json(); } catch { throw new Error('The service could not be reached. Please try again later.'); }
   if (!response.ok) throw new Error(data.error || 'Something went wrong.');
